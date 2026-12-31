@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ticket{% endblock %} · TorrePOS</title>
+<style>
+    /* Formato para impresora térmica POS de 80 mm */
+    @page { size: 80mm auto; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #fff; color: #000; }
+    body {
+        width: 80mm;
+        margin: 0 auto;
+        padding: 3mm 2mm;
+        font-family: 'Courier New', 'Lucida Console', Consolas, monospace;
+        font-size: 11px;
+        line-height: 1.3;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    .grande { font-size: 17px; font-weight: bold; letter-spacing: 1px; }
+    .mediano { font-size: 13px; font-weight: bold; }
+    .small { font-size: 10px; }
+    .sep { border-top: 1px dashed #000; margin: 2mm 0; }
+    table { width: 100%; border-collapse: collapse; }
+    td, th { padding: 0.3mm 0; vertical-align: top; }
+    th { text-align: left; font-weight: bold; border-bottom: 1px solid #000; }
+    .prod { width: 46%; word-break: break-word; }
+    .cant { width: 12%; text-align: center; }
+    .precio { width: 21%; text-align: right; }
+    .subtotal { width: 21%; text-align: right; }
+    .fila-total td { font-weight: bold; font-size: 13px; border-top: 1px solid #000; padding-top: 1mm; }
+    .no-print { margin-top: 6mm; text-align: center; }
+    .no-print .btn {
+        display: inline-block;
+        padding: 2mm 5mm;
+        border: 1px solid #000;
+        background: #fff;
+        font-family: inherit;
+        font-size: 12px;
+        cursor: pointer;
+        text-decoration: none;
+        color: #000;
+    }
+    @media print {
+        .no-print { display: none !important; }
+        body { width: 80mm; padding: 0 2mm; }
+    }
+</style>
+</head>
+<body>
+<div class="ticket">
+    <div class="center grande">{{ configuracion.nombre_empresa|upper }}</div>
+    {% if configuracion.direccion %}<div class="center small">{{ configuracion.direccion }}</div>{% endif %}
+    {% if configuracion.telefono %}<div class="center small">Tel: {{ configuracion.telefono }}</div>{% endif %}
+    {% if configuracion.nit %}<div class="center small">NIT: {{ configuracion.nit }}</div>{% endif %}
+    <div class="sep"></div>
+
+    {% block contenido %}{% endblock %}
+
+    <div class="sep"></div>
+    <div class="center bold">TorrePOS</div>
+    <div class="center small">{% now "d/m/Y H:i" %}</div>
+    <div class="no-print">
+        <button type="button" class="btn" onclick="window.print()">Imprimir</button>
+        <button type="button" class="btn" onclick="window.close()">Cerrar</button>
+    </div>
+</div>
+</body>
+</html>

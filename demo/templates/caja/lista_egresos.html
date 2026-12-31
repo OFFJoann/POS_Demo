@@ -1,0 +1,102 @@
+{% extends 'base/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Egresos{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <h3 class="mb-0"><i class="bi bi-cash"></i> Egresos</h3>
+        <a href="{% url 'registrar_egreso' %}" class="btn btn-danger">
+            <i class="bi bi-plus-circle"></i> Nuevo egreso
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Motivo</th>
+                                <th class="d-none d-md-table-cell">Categoría</th>
+                                <th>Valor</th>
+                                <th class="d-none d-md-table-cell">Método</th>
+                                <th class="d-none d-md-table-cell">Origen</th>
+                                <th class="d-none d-md-table-cell">Descripción</th>
+                                <th class="d-none d-md-table-cell">Soporte</th>
+                                <th class="d-none d-md-table-cell">Usuario</th>
+                                {% if user.is_staff %}<th class="d-none d-md-table-cell"></th>{% endif %}
+                                <th class="d-md-none text-end">Detalle</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for e in egresos %}
+                            <tr>
+                                <td data-label="Fecha">
+                                    <div>{{ e.created_at|date:'d/m/Y' }}</div>
+                                    <div class="small text-muted">{{ e.created_at|date:'H:i' }}</div>
+                                </td>
+                                <td data-label="Motivo">
+                                    <div class="fw-semibold">{{ e.motivo }}</div>
+                                    <div class="small text-muted d-md-none">{% if e.categoria %}{{ e.categoria.nombre }}{% endif %}</div>
+                                </td>
+                                <td class="d-none d-md-table-cell" data-label="Categoría">{% if e.categoria %}<span class="badge bg-secondary">{{ e.categoria.nombre }}</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                                <td class="fw-bold text-danger text-nowrap" data-label="Valor">${{ e.valor|mil }}</td>
+                                <td class="d-none d-md-table-cell" data-label="Método">
+                                    {% if e.metodo_pago == 'transferencia' %}
+                                    <span class="badge bg-info">Transferencia</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Efectivo</span>
+                                    {% endif %}
+                                </td>
+                                <td class="d-none d-md-table-cell" data-label="Origen">
+                                    {% if e.desde_caja_menor %}
+                                    <span class="badge bg-info text-dark">Caja menor</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Caja</span>
+                                    {% endif %}
+                                </td>
+                                <td class="d-none d-md-table-cell" data-label="Descripción">{{ e.descripcion|default:'-' }}</td>
+                                <td class="d-none d-md-table-cell" data-label="Soporte">
+                                    {% if e.soporte %}
+                                    <a href="{{ e.soporte.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-paperclip"></i> Ver
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td class="d-none d-md-table-cell" data-label="Usuario">{{ e.usuario|default:'-' }}</td>
+                                {% if user.is_staff %}
+                                <td class="d-none d-md-table-cell text-nowrap" data-label="Acciones" data-detail-actions="1">
+                                    <a href="{% url 'editar_egreso' e.pk %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'eliminar_egreso' e.pk %}" class="btn btn-sm btn-outline-danger"
+                                       onclick="return confirm('¿Eliminar este egreso?')" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                                {% endif %}
+                                <td class="d-md-none text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary js-row-detail" data-detail-title="Egreso {{ e.motivo|escape }}" aria-label="Ver detalle">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">
+                                    No hay egresos registrados
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

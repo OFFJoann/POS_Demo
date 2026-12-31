@@ -1,0 +1,105 @@
+{% extends 'impresion/base_ticket.html' %}
+{% load custom_filters %}
+
+{% block title %}Cierre de caja{% endblock %}
+
+{% block contenido %}
+<div class="center mediano">CIERRE DE CAJA</div>
+<div class="sep"></div>
+
+<table>
+    <tr>
+        <td>Apertura:</td>
+        <td class="right">{{ caja.fecha_apertura|date:'d/m/Y H:i' }}</td>
+    </tr>
+    <tr>
+        <td>Cajero:</td>
+        <td class="right">{{ caja.usuario.get_full_name|default:caja.usuario.username }}</td>
+    </tr>
+</table>
+
+<div class="sep"></div>
+
+{% if puede_ver_totales %}
+<table>
+    <tr>
+        <td>Ventas efectivo</td>
+        <td class="right">${{ caja.total_ventas_efectivo|mil }}</td>
+    </tr>
+    <tr>
+        <td>Ventas transferencia</td>
+        <td class="right">${{ caja.total_ventas_transferencia|mil }}</td>
+    </tr>
+    <tr>
+        <td>Abonos efectivo</td>
+        <td class="right">${{ caja.total_abonos_efectivo|mil }}</td>
+    </tr>
+    <tr>
+        <td>Abonos transferencia</td>
+        <td class="right">${{ caja.total_abonos_transferencia|mil }}</td>
+    </tr>
+    {% if caja.total_ventas_credito %}
+    <tr>
+        <td>Ventas crédito (no suma)</td>
+        <td class="right">${{ caja.total_ventas_credito|mil }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+        <td>Egresos</td>
+        <td class="right">-${{ caja.total_egresos|mil }}</td>
+    </tr>
+    <tr class="fila-total">
+        <td>TOTAL ESPERADO</td>
+        <td class="right">${{ caja.dinero_esperado|mil }}</td>
+    </tr>
+</table>
+
+<div class="sep"></div>
+
+<table>
+    <tr>
+        <td>Comisiones</td>
+        <td class="right">${{ total_comisiones|mil }}</td>
+    </tr>
+    <tr>
+        <td>Ya cobrado</td>
+        <td class="right">${{ ya_cobrado|mil }}</td>
+    </tr>
+    <tr>
+        <td>Falta por cobrar</td>
+        <td class="right">${{ falta_por_cobrar|mil }}</td>
+    </tr>
+    <tr>
+        <td>Total proyectado</td>
+        <td class="right">${{ total_proyectado|mil }}</td>
+    </tr>
+</table>
+
+{% if comisiones %}
+<div class="sep"></div>
+<div class="bold">COMISIONES POR VENDEDOR</div>
+<table>
+    {% for c in comisiones %}
+    <tr>
+        <td>{{ c.nombre }} {{ c.apellidos }}</td>
+        <td class="right">${{ c.total|mil }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+{% if caja_menor_habilitada %}
+<div class="sep"></div>
+<div class="bold">CAJA MENOR (FONDO APARTE)</div>
+<table>
+    <tr>
+        <td>Saldo actual</td>
+        <td class="right">${{ saldo_caja_menor|mil }}</td>
+    </tr>
+</table>
+{% endif %}
+
+{% else %}
+<div class="center">No tienes permiso para ver los totales.</div>
+{% endif %}
+{% endblock %}

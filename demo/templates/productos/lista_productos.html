@@ -1,0 +1,99 @@
+{% extends 'base/base.html' %}
+{% load static custom_filters %}
+
+{% block title %}Productos{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <h3 class="mb-0"><i class="bi bi-box-seam"></i> Productos</h3>
+        <a href="{% url 'crear_producto' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Nuevo producto
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle datatable">
+                    <thead>
+                        <tr>
+                            <th class="d-none d-md-table-cell"></th>
+                            <th class="d-none d-md-table-cell">Código</th>
+                            <th>Producto</th>
+                            <th class="d-none d-md-table-cell">Categoría</th>
+                            <th class="d-none d-md-table-cell">Unidad</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th class="d-none d-md-table-cell">Estado</th>
+                            <th class="d-none d-md-table-cell">Acciones</th>
+                            <th class="d-md-none text-end">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in productos %}
+                        <tr>
+                            <td class="d-none d-md-table-cell" data-label="Imagen">
+                                {% if p.imagen %}
+                                <div style="width: 40px; height: 40px; overflow: hidden; background: #f8f9fa; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                                <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}"
+                                     style="max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 8px;">
+                                </div>
+                                {% else %}
+                                <span class="text-muted"><i class="bi bi-image"></i></span>
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Código">{{ p.codigo }}</td>
+                            <td data-label="Producto">
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if p.imagen %}
+                                    <img src="{{ p.imagen.url }}" alt="{{ p.nombre }}" class="d-md-none" style="width:38px;height:38px;object-fit:contain;border-radius:8px;background:#f8f9fa;flex:0 0 auto;">
+                                    {% endif %}
+                                    <div class="min-width-0">
+                                        <div class="fw-semibold text-truncate" style="max-width: 220px;">{{ p.nombre }}</div>
+                                        <div class="small text-muted d-md-none">{{ p.codigo }}{% if p.categoria %} · {{ p.categoria.nombre }}{% endif %}</div>
+                                        {% if p.es_combo %}<span class="badge bg-info mt-1">Combo</span>{% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Categoría">{{ p.categoria.nombre }}</td>
+                            <td class="d-none d-md-table-cell" data-label="Unidad">{{ p.unidad.abreviatura }}</td>
+                            <td data-label="Precio" class="text-nowrap">${{ p.precio_venta|mil }}</td>
+                            <td data-label="Stock">
+                                <span class="{% if p.stock_actual <= p.stock_minimo %}text-danger fw-bold{% endif %}">
+                                    {{ p.stock_actual|mil }}
+                                </span>
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Estado">
+                                {% if p.estado == 'activo' %}
+                                <span class="badge bg-success">Activo</span>
+                                {% elif p.estado == 'inactivo' %}
+                                <span class="badge bg-secondary">Inactivo</span>
+                                {% else %}
+                                <span class="badge bg-danger">Agotado</span>
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Acciones" data-detail-actions="1">
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <a href="{% url 'editar_producto' p.id %}" class="btn btn-sm btn-outline-primary" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="{% url 'eliminar_producto' p.id %}" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="d-md-none text-end">
+                                <button type="button" class="btn btn-sm btn-outline-primary js-row-detail" data-detail-title="{{ p.nombre|escape }}" aria-label="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

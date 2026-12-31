@@ -1,0 +1,74 @@
+{% extends 'base/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Reporte de Ventas{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <h3 class="mb-0"><i class="bi bi-currency-dollar"></i> Reporte de ventas</h3>
+        <form method="get" class="d-flex gap-2 flex-wrap">
+            <input type="date" name="fecha_inicio" class="form-control" value="{{ fecha_inicio|date:'Y-m-d' }}">
+            <input type="date" name="fecha_fin" class="form-control" value="{{ fecha_fin|date:'Y-m-d' }}">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-filter"></i></button>
+            <a href="{% url 'exportar_ventas_excel' %}?fecha_inicio={{ fecha_inicio|date:'Y-m-d' }}&fecha_fin={{ fecha_fin|date:'Y-m-d' }}"
+               class="btn btn-success"><i class="bi bi-file-excel"></i> <span class="d-none d-sm-inline">Excel</span></a>
+            <a href="{% url 'exportar_ventas_pdf' %}?fecha_inicio={{ fecha_inicio|date:'Y-m-d' }}&fecha_fin={{ fecha_fin|date:'Y-m-d' }}"
+               class="btn btn-danger"><i class="bi bi-file-pdf"></i> <span class="d-none d-sm-inline">PDF</span></a>
+        </form>
+    </div>
+
+    <div class="alert alert-info border-0 shadow-sm">
+        <strong>Total de ventas:</strong> ${{ total|mil }}
+        <span class="text-muted">({{ ventas.count }} facturas)</span>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle datatable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th class="d-none d-md-table-cell">Mesa</th>
+                            <th class="d-none d-md-table-cell">Mesero</th>
+                            <th class="d-none d-md-table-cell">Método</th>
+                            <th>Total</th>
+                            <th class="d-none d-md-table-cell">Estado</th>
+                            <th class="d-md-none text-end">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for v in ventas %}
+                        <tr>
+                            <td class="fw-semibold" data-label="Factura">#{{ v.numero }}</td>
+                            <td data-label="Fecha">
+                                <div>{{ v.created_at|date:'d/m/Y' }}</div>
+                                <div class="small text-muted">{{ v.created_at|date:'H:i' }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Mesa">{{ v.mesa.nombre }}</td>
+                            <td class="d-none d-md-table-cell" data-label="Mesero">{% if v.mesero %}{{ v.mesero.nombre }} {{ v.mesero.apellidos }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                            <td class="d-none d-md-table-cell" data-label="Método">{{ v.get_metodo_pago_display }}</td>
+                            <td data-label="Total" class="fw-bold text-nowrap">${{ v.total|mil }}</td>
+                            <td class="d-none d-md-table-cell" data-label="Estado">
+                                {% if v.anulada %}
+                                <span class="badge bg-danger">Anulada</span>
+                                {% else %}
+                                <span class="badge bg-success">Válida</span>
+                                {% endif %}
+                            </td>
+                            <td class="d-md-none text-end">
+                                <button type="button" class="btn btn-sm btn-outline-primary js-row-detail" data-detail-title="Factura #{{ v.numero }}" aria-label="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends 'impresion/base_ticket.html' %}
+{% load custom_filters %}
+
+{% block title %}Consolidado {{ cierre.fecha_cierre|date:'d/m/Y' }}{% endblock %}
+
+{% block contenido %}
+<div class="center mediano">CONSOLIDADO DE CAJA</div>
+<div class="center">{{ cierre.fecha_cierre|date:'d/m/Y H:i' }}</div>
+{% if cierre.usuario %}
+<div class="center small">Cerró: {{ cierre.usuario.get_full_name|default:cierre.usuario.username }}</div>
+{% endif %}
+<div class="sep"></div>
+
+{% if puede_ver_totales %}
+<table>
+    <tr>
+        <td>Monto inicial</td>
+        <td class="right">${{ cierre.monto_inicial|mil }}</td>
+    </tr>
+    <tr>
+        <td>Ventas efectivo</td>
+        <td class="right">${{ cierre.total_ventas_efectivo|mil }}</td>
+    </tr>
+    <tr>
+        <td>Ventas transferencia</td>
+        <td class="right">${{ cierre.total_ventas_transferencia|mil }}</td>
+    </tr>
+    <tr>
+        <td>Abonos efectivo</td>
+        <td class="right">${{ cierre.total_abonos_efectivo|mil }}</td>
+    </tr>
+    <tr>
+        <td>Abonos transferencia</td>
+        <td class="right">${{ cierre.total_abonos_transferencia|mil }}</td>
+    </tr>
+    {% if cierre.total_ventas_credito %}
+    <tr>
+        <td>Ventas crédito (no suma)</td>
+        <td class="right">${{ cierre.total_ventas_credito|mil }}</td>
+    </tr>
+    {% endif %}
+    <tr>
+        <td>Egresos</td>
+        <td class="right">-${{ cierre.total_egresos|mil }}</td>
+    </tr>
+    <tr class="fila-total">
+        <td>TOTAL DEL DÍA</td>
+        <td class="right">${{ total_dia|mil }}</td>
+    </tr>
+    <tr>
+        <td>Comisiones</td>
+        <td class="right">${{ cierre.total_comisiones|mil }}</td>
+    </tr>
+</table>
+
+{% if facturas_por_puesto %}
+<div class="sep"></div>
+<div class="bold">FACTURAS POR PUESTO</div>
+<table>
+    {% for m in facturas_por_puesto %}
+    <tr>
+        <td>{{ m.tipo_display }} {{ m.numero }}</td>
+        <td class="right">{{ m.cantidad }} f.</td>
+        <td class="right">${{ m.total|mil }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+{% if movimientos_caja_menor %}
+<div class="sep"></div>
+<div class="bold">CAJA MENOR</div>
+<table>
+    {% for m in movimientos_caja_menor %}
+    <tr>
+        <td>{{ m.get_tipo_display }} {{ m.motivo }}</td>
+        <td class="right">{% if m.tipo == 'ingreso' %}+{% else %}-{% endif %}${{ m.valor|mil }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+{% else %}
+<div class="center">No tienes permiso para ver los totales.</div>
+{% endif %}
+{% endblock %}

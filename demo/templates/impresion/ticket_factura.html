@@ -1,0 +1,103 @@
+{% extends 'impresion/base_ticket.html' %}
+{% load custom_filters %}
+
+{% block title %}Factura #{{ factura.numero }}{% endblock %}
+
+{% block contenido %}
+<div class="center mediano">FACTURA #{{ factura.numero }}</div>
+<div class="center">{{ factura.created_at|date:'d/m/Y H:i' }}</div>
+<div class="sep"></div>
+
+<table>
+    <tr>
+        <td>{{ factura.mesa.get_tipo_display }}:</td>
+        <td class="right bold">{{ factura.mesa.numero }}</td>
+    </tr>
+    <tr>
+        <td>Mesero:</td>
+        <td class="right">{{ factura.mesero.nombre }} {{ factura.mesero.apellidos }}</td>
+    </tr>
+    <tr>
+        <td>Pago:</td>
+        <td class="right">{{ factura.get_metodo_pago_display }}</td>
+    </tr>
+</table>
+
+<div class="sep"></div>
+
+<table>
+    <thead>
+        <tr>
+            <th class="prod">Producto</th>
+            <th class="cant">Cant</th>
+            <th class="precio">Precio</th>
+            <th class="subtotal">Subt.</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in detalles %}
+        <tr>
+            <td class="prod">
+                {{ d.producto.nombre }}
+                {% if d.es_cortesia %}<span class="small">(cortesía)</span>{% endif %}
+            </td>
+            <td class="cant">{{ d.cantidad|floatformat:0 }}</td>
+            <td class="precio">{{ d.precio_unitario|mil }}</td>
+            <td class="subtotal">{{ d.subtotal|mil }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="sep"></div>
+
+<table>
+    <tr>
+        <td>Subtotal</td>
+        <td class="right">${{ factura.subtotal|mil }}</td>
+    </tr>
+    {% if factura.descuento > 0 %}
+    <tr>
+        <td>Descuento</td>
+        <td class="right">-${{ factura.descuento|mil }}</td>
+    </tr>
+    {% endif %}
+    <tr class="fila-total">
+        <td>TOTAL</td>
+        <td class="right">${{ factura.total|mil }}</td>
+    </tr>
+    <tr>
+        <td>Recibido</td>
+        <td class="right">${{ factura.valor_recibido|mil }}</td>
+    </tr>
+    {% if factura.cambio > 0 %}
+    <tr>
+        <td>Cambio</td>
+        <td class="right">${{ factura.cambio|mil }}</td>
+    </tr>
+    {% endif %}
+    {% if factura.saldo_pendiente > 0 %}
+    <tr>
+        <td>Saldo pendiente</td>
+        <td class="right">${{ factura.saldo_pendiente|mil }}</td>
+    </tr>
+    {% endif %}
+</table>
+
+{% if pagos %}
+<div class="sep"></div>
+<div class="bold">PAGOS</div>
+<table>
+    {% for p in pagos %}
+    <tr>
+        <td>{{ p.get_metodo_display }}</td>
+        <td class="right">${{ p.monto|mil }}</td>
+        <td class="right small">{{ p.created_at|date:'d/m H:i' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+<div class="sep"></div>
+<div class="center">¡Gracias por su visita!</div>
+{% endblock %}

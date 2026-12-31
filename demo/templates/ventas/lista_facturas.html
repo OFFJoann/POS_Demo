@@ -1,0 +1,123 @@
+{% extends 'base/base.html' %}
+{% load static custom_filters %}
+
+{% block title %}Facturas{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <h3 class="mb-0"><i class="bi bi-receipt"></i> Historial de facturas</h3>
+        <form method="get" class="d-flex gap-2 flex-wrap">
+            <input type="date" name="fecha_inicio" class="form-control" value="{{ fecha_inicio|date:'Y-m-d' }}">
+            <input type="date" name="fecha_fin" class="form-control" value="{{ fecha_fin|date:'Y-m-d' }}">
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-filter"></i> Filtrar</button>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle datatable">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Fecha</th>
+                            <th class="d-none d-md-table-cell">Mesa</th>
+                            <th class="d-none d-md-table-cell">Mesero</th>
+                            <th class="d-none d-md-table-cell">Método</th>
+                            <th>Total</th>
+                            <th class="d-none d-md-table-cell">Estado</th>
+                            <th class="d-none d-md-table-cell">Acciones</th>
+                            <th class="d-md-none text-end">Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in facturas %}
+                        <tr>
+                            <td class="fw-bold" data-label="N° factura">#{{ f.numero }}</td>
+                            <td data-label="Fecha">
+                                <div>{{ f.created_at|date:"d/m/Y" }}</div>
+                                <div class="small text-muted">{{ f.created_at|time:"H:i" }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Mesa">{{ f.mesa.nombre }}</td>
+                            <td class="d-none d-md-table-cell" data-label="Mesero">{% if f.mesero %}{{ f.mesero.nombre }} {{ f.mesero.apellidos }}{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                            <td class="d-none d-md-table-cell" data-label="Método">
+                                {% if f.metodo_pago == 'efectivo' %}
+                                <span class="badge bg-success">Efectivo</span>
+                                {% elif f.metodo_pago == 'transferencia' %}
+                                <span class="badge bg-info">Transferencia</span>
+                                {% elif f.metodo_pago == 'credito' %}
+                                <span class="badge bg-warning text-dark">Crédito</span>
+                                {% else %}
+                                <span class="badge bg-secondary">{{ f.get_metodo_pago_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Total" class="fw-bold text-nowrap">${{ f.total|mil }}</td>
+                            <td class="d-none d-md-table-cell" data-label="Estado">
+                                {% if f.anulada %}
+                                <span class="badge bg-danger">Anulada</span>
+                                {% else %}
+                                <span class="badge bg-success">Válida</span>
+                                {% endif %}
+                            </td>
+                            <td class="d-none d-md-table-cell" data-label="Acciones" data-detail-actions="1">
+                                <div class="d-flex gap-1 flex-wrap">
+                                    <a href="{% url 'ver_factura' f.id %}" class="btn btn-sm btn-outline-primary" title="Ver">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if request.user.is_staff and not f.anulada %}
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Anular"
+                                            data-bs-toggle="modal" data-bs-target="#modalAnular{{ f.id }}">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="d-md-none text-end">
+                                <button type="button" class="btn btn-sm btn-outline-primary js-row-detail" data-detail-title="Factura #{{ f.numero }}" aria-label="Ver detalle">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modales de anulación -->
+{% for f in facturas %}
+{% if request.user.is_staff and not f.anulada %}
+<div class="modal fade" id="modalAnular{{ f.id }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'anular_factura' f.id %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-x-circle text-danger"></i> Anular factura #{{ f.numero }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Mesa:</strong> {{ f.mesa.nombre }} &nbsp;|&nbsp; <strong>Total:</strong> ${{ f.total|mil }}</p>
+                    <p class="text-muted small">Esta acción revertirá el pago y descontará la venta del cierre de caja activo (si aplica). El stock no se modifica.</p>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Motivo de anulación <span class="text-danger">*</span></label>
+                        <textarea name="motivo" class="form-control" rows="2" required
+                                  placeholder="Ej: cliente se equivocó, pedido duplicado..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle"></i> Confirmar anulación
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+{% endblock %}

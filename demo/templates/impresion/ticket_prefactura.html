@@ -1,0 +1,103 @@
+{% extends 'impresion/base_ticket.html' %}
+{% load custom_filters %}
+
+{% block title %}Pre-factura {{ pedido.mesa.get_tipo_display }} {{ pedido.mesa.numero }}{% endblock %}
+
+{% block contenido %}
+<div class="center mediano">PRE-FACTURA / CUENTA</div>
+<div class="center small">Documento no fiscal</div>
+<div class="center">{{ pedido.fecha_apertura|date:'d/m/Y H:i' }}</div>
+<div class="sep"></div>
+
+<table>
+    <tr>
+        <td>{{ pedido.mesa.get_tipo_display }}:</td>
+        <td class="right bold">{{ pedido.mesa.numero }}</td>
+    </tr>
+    <tr>
+        <td>Mesero:</td>
+        <td class="right">{{ pedido.mesero.nombre }} {{ pedido.mesero.apellidos }}</td>
+    </tr>
+    <tr>
+        <td>Pedido:</td>
+        <td class="right">#{{ pedido.id }}</td>
+    </tr>
+    <tr>
+        <td>Estado:</td>
+        <td class="right">{{ pedido.get_estado_display }}</td>
+    </tr>
+</table>
+
+<div class="sep"></div>
+
+<table>
+    <thead>
+        <tr>
+            <th class="prod">Producto</th>
+            <th class="cant">Cant</th>
+            <th class="precio">Precio</th>
+            <th class="subtotal">Subt.</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in detalles %}
+        <tr>
+            <td class="prod">
+                {{ d.producto.nombre }}
+                {% if d.es_cortesia %}<span class="small">(cortesía)</span>{% endif %}
+            </td>
+            <td class="cant">{{ d.cantidad|floatformat:0 }}</td>
+            <td class="precio">{{ d.precio_unitario|mil }}</td>
+            <td class="subtotal">{{ d.subtotal|mil }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4" class="center small">Sin productos</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="sep"></div>
+
+<table>
+    <tr>
+        <td>Subtotal</td>
+        <td class="right">${{ pedido.subtotal|mil }}</td>
+    </tr>
+    {% if pedido.descuento > 0 %}
+    <tr>
+        <td>Descuento</td>
+        <td class="right">-${{ pedido.descuento|mil }}</td>
+    </tr>
+    {% endif %}
+    <tr class="fila-total">
+        <td>TOTAL</td>
+        <td class="right">${{ pedido.total|mil }}</td>
+    </tr>
+    {% if pedido.estado == 'parcial' or pedido.saldo_pendiente > 0 %}
+    <tr>
+        <td>Saldo pendiente</td>
+        <td class="right bold">${{ pedido.falta_por_cobrar|mil }}</td>
+    </tr>
+    {% endif %}
+</table>
+
+{% if pagos %}
+<div class="sep"></div>
+<div class="bold">PAGOS REGISTRADOS</div>
+<table>
+    {% for p in pagos %}
+    <tr>
+        <td>{{ p.get_metodo_display }}</td>
+        <td class="right">${{ p.monto|mil }}</td>
+        <td class="right small">{{ p.created_at|date:'d/m H:i' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+<div class="sep"></div>
+<div class="center small">Esta no es una factura de venta.</div>
+<div class="center">¡Gracias por su visita!</div>
+{% endblock %}

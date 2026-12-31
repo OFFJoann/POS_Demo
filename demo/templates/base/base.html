@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+{% load static %}
+{% load permisos_tags %}
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Facturación{% endblock %} | {{ configuracion.nombre_empresa }}</title>
+
+    <script>
+    (function(){
+      // Demo: siempre modo oscuro
+      try {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.setAttribute('data-bs-theme', 'dark');
+      } catch(e) {}
+    })();
+    </script>
+    <!-- Bootstrap 5 (local, sin CDN) -->
+    <link href="{% static 'vendor/css/bootstrap.min.css' %}" rel="stylesheet">
+    <!-- Bootstrap Icons (local) -->
+    <link href="{% static 'vendor/css/bootstrap-icons.css' %}" rel="stylesheet">
+    <!-- DataTables (local) -->
+    <link href="{% static 'vendor/css/dataTables.bootstrap5.min.css' %}" rel="stylesheet">
+    <!-- SweetAlert2 (local) -->
+    <link href="{% static 'vendor/css/sweetalert2-bootstrap-4.min.css' %}" rel="stylesheet">
+    <!-- CSS Personalizado -->
+    <link href="{% static 'css/estilos.css' %}?v=16" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+        {% include 'partials/navbar.html' %}
+    {% endif %}
+
+    <main class="{% if user.is_authenticated %}main-content{% endif %}">
+        {% include 'partials/messages.html' %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- JavaScript (local, sin CDN) -->
+    <script src="{% static 'vendor/js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'vendor/js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/js/jquery.dataTables.min.js' %}"></script>
+    <script src="{% static 'vendor/js/dataTables.bootstrap5.min.js' %}"></script>
+    <script src="{% static 'vendor/js/sweetalert2.all.min.js' %}"></script>
+    <script src="{% static 'js/theme.js' %}?v=2"></script>
+    <script src="{% static 'js/app.js' %}?v=4"></script>
+    {% block extra_js %}{% endblock %}
+
+    <!-- Modal genérico de detalle (responsive tablas) -->
+    <div class="modal fade" id="modalDetalleFila" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalDetalleFilaTitulo"><i class="bi bi-card-list me-2"></i>Detalle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <tbody id="modalDetalleFilaBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if user|es_receptor %}
+    <!-- Modal de solicitudes de pedido (receptor) -->
+    <div class="modal fade" id="modalSolicitudes" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title"><i class="bi bi-bell"></i> Pedidos recibidos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="solicitudesBody"></div>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'js/solicitudes.js' %}?v=3"></script>
+    {% endif %}
+</body>
+</html>
